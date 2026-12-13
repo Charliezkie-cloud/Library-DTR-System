@@ -198,7 +198,7 @@ public class DataManager {
     Path file = dtrFile(username, section, year, month);
     Path temp = file.resolveSibling(file.getFileName() + ".tmp");
     try (BufferedWriter writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
-      writer.write("Day,AM Arrival,AM Departure,PM Arrival,PM Departure");
+      writer.write("Day,AM Time In,AM Time Out,PM Time In,PM Time Out");
       writer.newLine();
       for (DTRRecord r : records) {
         writer.write(String.join(",", csv(String.valueOf(r.getDate().getDayOfMonth())),
@@ -232,7 +232,7 @@ public class DataManager {
     rows.add(List.of("TOTAL", "", "", "", "", String.valueOf(totalMinutes / 60),
             String.valueOf(totalMinutes % 60)));
     return new MonthlyDTRReport(title,
-            List.of("Day", "AM Arrival", "AM Departure", "PM Arrival", "PM Departure", "Hours", "Minutes"),
+            List.of("Day", "AM Time In", "AM Time Out", "PM Time In", "PM Time Out", "Hours", "Minutes"),
             rows);
   }
 

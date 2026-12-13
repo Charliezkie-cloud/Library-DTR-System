@@ -29,7 +29,7 @@ public class DTRPanel extends JPanel {
   private final JTextField nameField = new JTextField(22);
   private final JLabel loggedInLabel = new JLabel("Not logged in");
   private final DefaultTableModel model = new DefaultTableModel(
-          new Object[]{"Day", "AM Arrival", "AM Departure", "PM Arrival", "PM Departure", "Hours", "Minutes"}, 0) {
+          new Object[]{"Day", "AM Time In", "AM Time Out", "PM Time In", "PM Time Out", "Hours", "Minutes"}, 0) {
     @Override public boolean isCellEditable(int row, int column) { return column >= 1 && column <= 4; }
   };
   private final JTable table = new JTable(model);
@@ -79,16 +79,10 @@ public class DTRPanel extends JPanel {
     quick.addActionListener(e -> quickTimestamp());
     JButton save = new JButton("Save DTR");
     save.addActionListener(e -> saveCurrentMonth());
-    JButton export = new JButton("Export Monthly DTR CSV");
-    export.addActionListener(e -> exportMonthly());
-    JButton sectionExport = new JButton("Export Today's Section CSV");
-    sectionExport.addActionListener(e -> exportSection());
-    JButton print = new JButton("Print Monthly DTR");
-    print.addActionListener(e -> printMonthly());
     JButton logout = new JButton("Back to Sections / Logout");
     logout.addActionListener(e -> parent.logout());
 
-    for (JButton b : java.util.List.of(quick, save, export, sectionExport, print, logout)) {
+    for (JButton b : java.util.List.of(quick, save, logout)) {
       b.setAlignmentX(Component.LEFT_ALIGNMENT);
       b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
       side.add(b);
@@ -197,41 +191,6 @@ public class DTRPanel extends JPanel {
   private MonthlyDTRReport monthlyReport() {
     return data.createMonthlyReport(account.getUsername(), account.getFullName(), account.getSection(),
             selectedYear(), selectedMonth(), collectRecords());
-  }
-
-  private void exportMonthly() {
-    if (account == null) return;
-    JFileChooser chooser = new JFileChooser();
-    chooser.setSelectedFile(new File("DTR_" + account.getUsername() + "_" + selectedYear() +
-            "_" + String.format("%02d", selectedMonth()) + ".csv"));
-    if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
-    try {
-      new CsvReportExporter().export(monthlyReport(), chooser.getSelectedFile());
-      JOptionPane.showMessageDialog(this, "Monthly DTR exported.");
-    } catch (IOException ex) { showError("Export failed: " + ex.getMessage()); }
-  }
-
-  private void exportSection() {
-    if (account == null) return;
-    JFileChooser chooser = new JFileChooser();
-    chooser.setSelectedFile(new File("Section_Attendance_Today.csv"));
-    if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
-    try {
-      DTRReport report = data.createSectionReport(account.getSection());
-      new CsvReportExporter().export(report, chooser.getSelectedFile());
-      JOptionPane.showMessageDialog(this, "Today's section attendance exported.");
-    } catch (IOException ex) { showError("Export failed: " + ex.getMessage()); }
-  }
-
-  private void printMonthly() {
-    if (account == null) return;
-    PrinterJob job = PrinterJob.getPrinterJob();
-    job.setJobName("Library Monthly DTR");
-    job.setPrintable(new DTRPrintable(monthlyReport()));
-    if (job.printDialog()) {
-      try { job.print(); }
-      catch (PrinterException ex) { showError("Printing failed: " + ex.getMessage()); }
-    }
   }
 
   private void refreshUsers() {
